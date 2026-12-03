@@ -11,9 +11,9 @@ name: claude
 # are denied because they return unfiltered comments, bypassing the include/exclude_comments_by_actor
 # filters that only cover the action's own pre-fetched context) and the action's file tools, and
 # (3) scrubs secrets from Claude subprocess env. Claude cannot run Gradle here; CI runs the
-# tests only once a PR targets main or Android CI is dispatched, and holds no secrets. Residual risk: --permission-mode auto may let
-# its safety reviewer approve an unlisted command, and a same-repo branch can carry hostile
-# files. Both need write access to this repo.
+# tests only once a PR targets main or Android CI is dispatched, and holds no secrets. The action's acceptEdits mode denies
+# any command outside the allowlist. Residual risk: a same-repo branch can carry hostile
+# files, which needs write access to this repo.
 on:
   # zizmor: ignore[dangerous-triggers] -- owner-gated trigger; cross-repo PRs refused by the fork step; no PR code executed (no build/test tools allowlisted); env scrub on
   issue_comment:
@@ -116,7 +116,6 @@ jobs:
           include_comments_by_actor: "asshat1981ar,coderabbitai[bot]"
           exclude_comments_by_actor: "dependabot[bot],renovate[bot]"
           claude_args: |
-            --permission-mode auto
             --model ${{ vars.CLAUDE_MODEL || 'claude-opus-5-5' }}
             --max-turns 50
             --allowedTools "Bash(git status),Bash(git status --short),Bash(git diff),Bash(git diff --stat),Bash(git diff --cached),Bash(git diff --cached --stat),Bash(git log --oneline -20),Bash(git show --stat HEAD),Bash(gh pr diff:*)"
